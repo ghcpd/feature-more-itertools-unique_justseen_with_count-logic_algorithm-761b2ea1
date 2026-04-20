@@ -525,7 +525,7 @@ def unique_justseen(iterable, key=None, with_count=False):
             yield group[0], len(group)
         return
 
-    return map(itemgetter(0), groupby(iterable, key))
+    yield from map(next, map(itemgetter(1), groupby(iterable, key)))
 
 
 def unique(iterable, key=None, reverse=False):
