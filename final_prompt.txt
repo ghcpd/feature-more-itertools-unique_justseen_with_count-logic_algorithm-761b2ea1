@@ -1,0 +1,58 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: more-itertools/more-itertools
+- Local repo: /tmp/bugbash_feature-more-itertools-unique_justseen_with_count-logic_algorithm-761b2ea1_claude-sonnet-4.6_oxwmqa17/repo  (read & edit files here)
+- Docker container: bugbash-3aaa5bb3  (test here, repo mounted at /repo)
+
+## Problem Statement
+## `unique` and several related functions return empty results after upgrading
+
+I just upgraded more-itertools to the latest version and something is very wrong with the deduplication functions.
+
+When I call `unique`, it always returns an empty iterator no matter what I pass in:
+
+```python
+from more_itertools import unique
+
+result = list(unique([3, 1, 2, 1, 3]))
+# Expected something like [1, 2, 3]
+# Got: []
+```
+
+I also noticed that `is_sorted` with `strict=True` is now giving incorrect results — it claims things are strictly sorted when they clearly aren't (or vice versa). My data validation pipeline depends on this and it started passing bad data through after the upgrade.
+
+The previous version of the library worked perfectly. I'm using Python 3.10 on Ubuntu and I haven't changed my own code at all — only ran `pip install --upgrade more-itertools`. I tried reinstalling from scratch in a clean virtualenv and the problem persists.
+
+This is blocking my production data pipeline. The deduplication step produces empty output, which means all my downstream aggregation and reporting shows zero records. It took me half a day to track it down to this library.
+
+Could this be related to some Python version incompatibility? Or maybe a bad release got pushed? The previous version (installed a few weeks ago) was working fine.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-3aaa5bb3 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-more-itertools-unique_justseen_with_count-logic_algorithm-761b2ea1_claude-sonnet-4.6_oxwmqa17/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-3aaa5bb3 bash -c "cd /repo && python3 -m pytest tests/test_more.py::ClassifyUniqueTests::test_vs_unique_justseen tests/test_more.py::ClassifyUniqueTests::test_vs_unique_justseen_key tests/test_more.py::IsSortedTests::test_basic tests/test_recipes.py::UniqueJustseenTests::test_custom_key tests/test_recipes.py::UniqueJustseenTests::test_justseen tests/test_recipes.py::UniqueTests::test_basic tests/test_recipes.py::UniqueTests::test_key tests/test_recipes.py::UniqueTests::test_reverse -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-more-itertools-unique_justseen_with_count-logic_algorithm-761b2ea1_claude-sonnet-4.6_oxwmqa17/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-more-itertools-unique_justseen_with_count-logic_algorithm-761b2ea1_claude-sonnet-4.6_oxwmqa17/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-3aaa5bb3 bash -c "cd /repo && python3 -m pytest tests/test_more.py::ClassifyUniqueTests::test_vs_unique_justseen tests/test_more.py::ClassifyUniqueTests::test_vs_unique_justseen_key tests/test_more.py::IsSortedTests::test_basic tests/test_recipes.py::UniqueJustseenTests::test_custom_key tests/test_recipes.py::UniqueJustseenTests::test_justseen tests/test_recipes.py::UniqueTests::test_basic tests/test_recipes.py::UniqueTests::test_key tests/test_recipes.py::UniqueTests::test_reverse -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-more-itertools-unique_justseen_with_count-logic_algorithm-761b2ea1_claude-sonnet-4.6_oxwmqa17/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
